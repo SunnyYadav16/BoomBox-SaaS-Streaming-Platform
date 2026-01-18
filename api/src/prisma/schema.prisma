@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider     = "postgresql"
+  url          = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+model Album {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  artist      String
+  imageUrl    String
+  releaseYear Int      @db.SmallInt
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @db.Timestamptz(6)
+  songs       Song[]
+}
+
+model Message {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  senderId   String   @db.Uuid
+  receiverId String   @db.Uuid
+  content    String
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @db.Timestamptz(6)
+  sender     User     @relation("SentMessages", fields: [receiverId], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_receiver")
+  receiver   User     @relation("ReceivedMessages", fields: [senderId], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_sender")
+
+  @@index([receiverId])
+  @@index([senderId])
+}
+
+model Song {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title     String
+  artist    String
+  imageUrl  String
+  audioUrl  String
+  duration  Int
+  videoId   String   @default("")
+  albumId   String?  @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @db.Timestamptz(6)
+  album     Album?   @relation(fields: [albumId], references: [id], onUpdate: Restrict, map: "fk_album")
+
+  @@index([albumId])
+}
+
+model User {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  firstName        String
+  lastName         String
+  email            String    @unique
+  password         String
+  imageUrl         String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime  @default(now()) @db.Timestamptz(6)
+  sentMessages     Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
+}

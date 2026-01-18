@@ -1,0 +1,13 @@
+{
+  "name": "boombox",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "npm install --prefix api && cd api/src/prisma && npx prisma generate",
+    "start": "npm start --prefix api"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
